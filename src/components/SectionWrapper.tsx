@@ -6,22 +6,34 @@ interface SectionWrapperProps {
   id: string
   children: ReactNode
   className?: string
+  showTopBorder?: boolean
 }
 
-export default function SectionWrapper({ id, children, className = '' }: SectionWrapperProps) {
-  const [ref, inView] = useInView()
+export default function SectionWrapper({
+  id,
+  children,
+  className = '',
+  showTopBorder = true,
+}: SectionWrapperProps) {
+  const [ref, inView] = useInView({ threshold: 0.01 })
   const reduced = useReducedMotion()
 
   return (
     <motion.section
       ref={ref}
       id={id}
-      className={`section-padding ${className}`}
-      initial={reduced ? {} : { opacity: 0, y: 40 }}
-      animate={inView ? { opacity: 1, y: 0 } : reduced ? {} : { opacity: 0, y: 40 }}
-      transition={{ duration: 0.6, ease: 'easeOut' }}
+      className={`editorial-section ${className}`}
+      initial={reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+      animate={inView || reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+      transition={{ duration: reduced ? 0 : 0.2, ease: 'easeOut' }}
     >
-      <div className="mx-auto max-w-6xl">
+      <div className="editorial-container">
+        {showTopBorder && (
+          <div
+            className="mb-12 h-px w-full bg-[var(--border)] lg:mb-16"
+            aria-hidden="true"
+          />
+        )}
         {children}
       </div>
     </motion.section>

@@ -1,46 +1,46 @@
-import { Mail, ArrowUp } from 'lucide-react'
-import { LinkedinIcon } from '@/components/Icons'
+import { ArrowUp } from 'lucide-react'
 import { personalInfo, navLinks } from '@/data/portfolio'
+import { useReducedMotion } from '@/hooks/useAnimations'
 
 export default function Footer() {
   const currentYear = new Date().getFullYear()
+  const reduced = useReducedMotion()
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
   }
 
   return (
-    <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
-      <div className="mx-auto max-w-6xl px-6 py-12 md:py-16">
-        <div className="grid gap-8 md:grid-cols-3">
-          {/* Brand */}
-          <div>
+    <footer className="border-t border-[var(--border)] bg-[var(--bg-primary)]">
+      <div className="editorial-container py-10">
+        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          {/* Identity */}
+          <div className="flex items-center gap-3">
             <a
               href="#home"
-              className="inline-block text-2xl font-bold"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] bg-[var(--ink-primary)] font-mono text-[11px] font-semibold text-[var(--bg-primary)] shrink-0"
               aria-label="Back to top"
             >
-              <span className="gradient-text">DS.</span>
+              DS
             </a>
-            <p className="mt-2 text-sm text-[var(--text-secondary)]">
-              {personalInfo.title}
-            </p>
-            <p className="mt-3 max-w-xs text-xs text-[var(--text-muted)]">
-              Building scalable web applications and intelligent AI solutions.
-            </p>
+            <div>
+              <p className="text-sm font-semibold text-[var(--ink-primary)] leading-tight">
+                {personalInfo.name}
+              </p>
+              <p className="text-xs text-[var(--ink-muted)] mt-0.5">
+                {personalInfo.title}
+              </p>
+            </div>
           </div>
 
-          {/* Quick Links */}
+          {/* Concise nav links */}
           <nav aria-label="Footer navigation">
-            <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-              Quick Links
-            </h3>
-            <ul className="grid grid-cols-2 gap-2">
+            <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-[var(--ink-secondary)]">
               {navLinks.map((link) => (
                 <li key={link.href}>
                   <a
                     href={link.href}
-                    className="text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-purple)]"
+                    className="transition-colors duration-150 hover:text-[var(--accent)]"
                   >
                     {link.label}
                   </a>
@@ -49,44 +49,46 @@ export default function Footer() {
             </ul>
           </nav>
 
-          {/* Connect */}
-          <div>
-            <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-              Connect
-            </h3>
-            <div className="space-y-3">
-              <a
-                href={`mailto:${personalInfo.email}`}
-                className="flex items-center gap-2 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-purple)]"
-              >
-                <Mail className="h-4 w-4" />
-                {personalInfo.email}
-              </a>
-              <a
-                href={personalInfo.linkedIn}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-purple)]"
-              >
-                <LinkedinIcon className="h-4 w-4" />
-                LinkedIn
-              </a>
-            </div>
-          </div>
+          {/* Back to top */}
+          <button
+            type="button"
+            onClick={scrollToTop}
+            aria-label="Back to top"
+            className="inline-flex items-center gap-1.5 self-start md:self-auto font-mono text-xs text-[var(--ink-secondary)] transition-colors duration-150 hover:text-[var(--accent)]"
+          >
+            <span>Back to top</span>
+            <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
         </div>
 
-        {/* Bottom bar */}
-        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-8 md:flex-row">
-          <p className="text-xs text-[var(--text-muted)]">
+        <div className="mt-8 flex flex-col gap-2 border-t border-[var(--border)] pt-6 text-xs text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between">
+          <p>
             &copy; {currentYear} {personalInfo.name}. All rights reserved.
           </p>
-          <button
-            onClick={scrollToTop}
-            aria-label="Scroll to top"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--text-secondary)] transition-all hover:border-[var(--accent-purple)] hover:text-[var(--accent-purple)]"
-          >
-            <ArrowUp className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-5">
+            <a
+              href={`mailto:${personalInfo.email}`}
+              className="transition-colors hover:text-[var(--accent)]"
+            >
+              Email
+            </a>
+            <a
+              href={personalInfo.linkedIn}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-[var(--accent)]"
+            >
+              LinkedIn
+            </a>
+            <a
+              href={personalInfo.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-[var(--accent)]"
+            >
+              GitHub
+            </a>
+          </div>
         </div>
       </div>
     </footer>

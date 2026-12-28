@@ -1,41 +1,43 @@
-'use client'
-
 import { useState, useCallback, useEffect } from 'react'
-import { Menu, X, Download } from 'lucide-react'
-import { motion, AnimatePresence, type Variants } from 'framer-motion'
-import { navLinks } from '@/data/portfolio'
+import { Menu, X, Download, Sun, Moon } from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { navLinks, personalInfo } from '@/data/portfolio'
 import { useReducedMotion } from '@/hooks/useAnimations'
+import type { Theme } from '@/hooks/useTheme'
 
 interface NavbarProps {
   activeSection: string
+  theme: Theme
+  onToggleTheme: () => void
 }
 
-export default function Navbar({ activeSection }: NavbarProps) {
+export default function Navbar({ activeSection, theme, onToggleTheme }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const reducedMotion = useReducedMotion()
 
-  /* ── Track scroll to intensify backdrop ── */
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20)
+    const onScroll = () => setScrolled(window.scrollY > 12)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  /* ── Lock body scroll when mobile menu is open ── */
   useEffect(() => {
-    if (mobileOpen) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = ''
-    }
+    document.body.style.overflow = mobileOpen ? 'hidden' : ''
     return () => {
       document.body.style.overflow = ''
     }
   }, [mobileOpen])
 
-  /* ── Smooth-scroll handler ── */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
   const handleNavClick = useCallback(
     (href: string) => {
       setMobileOpen(false)
@@ -48,255 +50,184 @@ export default function Navbar({ activeSection }: NavbarProps) {
     [reducedMotion],
   )
 
-  /* ── Close mobile menu on Escape key ── */
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileOpen(false)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
-
-  /* ── Helpers ── */
-  const isActive = (href: string) =>
-    activeSection === href.replace('#', '')
-
-  /* ── Framer Motion variants for mobile menu ── */
-  const menuVariants: Variants = {
-    hidden: { opacity: 0, y: reducedMotion ? 0 : -20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: reducedMotion ? 0 : 0.3,
-        staggerChildren: reducedMotion ? 0 : 0.06,
-      },
-    },
-    exit: {
-      opacity: 0,
-      y: reducedMotion ? 0 : -20,
-      transition: { duration: reducedMotion ? 0 : 0.2 },
-    },
-  }
-
-  const itemVariants: Variants = {
-    hidden: { opacity: reducedMotion ? 1 : 0, x: reducedMotion ? 0 : -16 },
-    visible: { opacity: 1, x: 0 },
-  }
+  const isActive = (href: string) => activeSection === href.replace('#', '')
 
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 transition-[border-color,background-color] duration-200 ${
         scrolled
-          ? 'shadow-lg shadow-purple-900/10'
-          : ''
+          ? 'bg-[var(--bg-nav)] border-b border-[var(--border)] backdrop-blur-sm'
+          : 'bg-[var(--bg-primary)] border-b border-transparent'
       }`}
-      style={{
-        backgroundColor: scrolled
-          ? 'var(--glass-bg, rgba(10, 10, 20, 0.82))'
-          : 'var(--bg-primary, rgba(10, 10, 20, 0.6))',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-        borderBottom: '1px solid var(--glass-border, rgba(139, 92, 246, 0.15))',
-      }}
-      role="navigation"
-      aria-label="Main navigation"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between md:h-18">
-          {/* ── Logo ── */}
-          <a
-            href="#home"
-            onClick={(e) => {
-              e.preventDefault()
-              handleNavClick('#home')
-            }}
-            className="relative z-10 text-2xl font-bold tracking-tight select-none"
-            aria-label="Dhinesh Swaminathan — Home"
-          >
-            <span
-              className="bg-clip-text text-transparent"
-              style={{
-                backgroundImage:
-                  'linear-gradient(135deg, var(--accent-purple, #a855f7), var(--accent-blue, #3b82f6))',
-              }}
-            >
-              DS.
-            </span>
-          </a>
+      <nav
+        className="editorial-container flex h-16 items-center justify-between gap-4"
+        aria-label="Main navigation"
+      >
+        {/* Left: Brand Monogram */}
+        <a
+          href="#home"
+          onClick={(e) => {
+            e.preventDefault()
+            handleNavClick('#home')
+          }}
+          className="inline-flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[var(--ink-primary)] shrink-0"
+          aria-label={`${personalInfo.name} — Home`}
+        >
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] bg-[var(--ink-primary)] font-mono text-[11px] font-semibold tracking-tight text-[var(--bg-primary)]">
+            DS
+          </span>
+          <span className="hidden xl:inline font-medium text-[var(--ink-primary)]">
+            {personalInfo.name}
+          </span>
+        </a>
 
-          {/* ── Desktop links ── */}
-          <div className="hidden items-center gap-1 md:flex">
-            {navLinks.map((link) => {
-              const active = isActive(link.href)
-              return (
+        {/* Center: Desktop Nav Links */}
+        <ul className="hidden items-center gap-1 lg:flex">
+          {navLinks.map((link) => {
+            const active = isActive(link.href)
+            return (
+              <li key={link.href}>
                 <a
-                  key={link.href}
                   href={link.href}
                   onClick={(e) => {
                     e.preventDefault()
                     handleNavClick(link.href)
                   }}
-                  className={`relative rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200 ${
-                    active
-                      ? ''
-                      : 'hover:text-white'
-                  }`}
-                  style={{
-                    color: active
-                      ? 'var(--accent-purple, #a855f7)'
-                      : 'var(--text-secondary, #94a3b8)',
-                  }}
                   aria-current={active ? 'page' : undefined}
+                  className={`relative inline-flex items-center px-3 py-1.5 text-[13px] font-medium transition-colors duration-150 ${
+                    active
+                      ? 'text-[var(--accent)]'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                  }`}
                 >
                   {link.label}
-                  {/* Active underline indicator */}
                   {active && (
-                    <motion.span
-                      layoutId="nav-underline"
-                      className="absolute bottom-0 left-3 right-3 h-0.5 rounded-full"
-                      style={{
-                        backgroundImage:
-                          'linear-gradient(90deg, var(--accent-purple, #a855f7), var(--accent-blue, #3b82f6))',
-                      }}
-                      transition={
-                        reducedMotion
-                          ? { duration: 0 }
-                          : { type: 'spring', stiffness: 350, damping: 30 }
-                      }
+                    <span
+                      className="absolute bottom-0 left-3 right-3 h-[1.5px] bg-[var(--accent)]"
+                      aria-hidden="true"
                     />
                   )}
                 </a>
-              )
-            })}
+              </li>
+            )
+          })}
+        </ul>
 
-            {/* ── Download Resume button ── */}
-            <a
-              href="/resume.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ml-4 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:scale-105 hover:shadow-lg hover:shadow-purple-500/25 active:scale-100"
-              style={{
-                backgroundImage:
-                  'linear-gradient(135deg, var(--accent-purple, #a855f7), var(--accent-blue, #3b82f6))',
-              }}
-              aria-label="Download resume PDF"
-            >
-              <Download className="h-4 w-4" />
-              Download Resume
-            </a>
-          </div>
+        {/* Right: Theme Toggle + Resume CTA + Mobile Menu Trigger */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[var(--border)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+            aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+            title={theme === 'light' ? 'Dark mode' : 'Light mode'}
+          >
+            {theme === 'light' ? (
+              <Moon className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Sun className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
 
-          {/* ── Mobile hamburger button ── */}
+          <a
+            href="/resume.pdf"
+            download="Dhinesh_Swaminathan_M_Resume.pdf"
+            className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-[4px] bg-[var(--ink-primary)] px-3.5 text-[13px] font-medium text-[var(--bg-primary)] transition-colors duration-150 hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+            aria-label="Download resume PDF"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Resume</span>
+          </a>
+
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="relative z-10 inline-flex items-center justify-center rounded-lg p-2 transition-colors duration-200 hover:bg-white/10 md:hidden"
-            style={{ color: 'var(--text-primary, #f1f5f9)' }}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[var(--border)] bg-[var(--bg-surface)] text-[var(--ink-primary)] transition-colors duration-150 hover:border-[var(--border-strong)] lg:hidden"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            aria-controls="mobile-nav-menu"
+            aria-controls="mobile-nav-drawer"
           >
-            <AnimatePresence mode="wait" initial={false}>
-              {mobileOpen ? (
-                <motion.span
-                  key="close"
-                  initial={reducedMotion ? {} : { rotate: -90, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={reducedMotion ? {} : { rotate: 90, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <X className="h-6 w-6" />
-                </motion.span>
-              ) : (
-                <motion.span
-                  key="menu"
-                  initial={reducedMotion ? {} : { rotate: 90, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={reducedMotion ? {} : { rotate: -90, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <Menu className="h-6 w-6" />
-                </motion.span>
-              )}
-            </AnimatePresence>
+            {mobileOpen ? (
+              <X className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            )}
           </button>
         </div>
-      </div>
+      </nav>
 
-      {/* ── Mobile menu panel ── */}
+      {/* Mobile Slide-Over Drawer */}
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div
-            id="mobile-nav-menu"
-            variants={menuVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            className="absolute inset-x-0 top-16 border-b md:hidden"
-            style={{
-              backgroundColor: 'var(--glass-bg, rgba(10, 10, 20, 0.95))',
-              backdropFilter: 'blur(20px)',
-              WebkitBackdropFilter: 'blur(20px)',
-              borderColor: 'var(--glass-border, rgba(139, 92, 246, 0.15))',
-            }}
-            role="menu"
-          >
-            <div className="space-y-1 px-4 pb-6 pt-4">
-              {navLinks.map((link) => {
-                const active = isActive(link.href)
-                return (
-                  <motion.a
-                    key={link.href}
-                    href={link.href}
-                    variants={itemVariants}
-                    onClick={(e) => {
-                      e.preventDefault()
-                      handleNavClick(link.href)
-                    }}
-                    className={`block rounded-lg px-4 py-3 text-base font-medium transition-colors duration-200 ${
-                      active ? '' : 'hover:bg-white/5'
-                    }`}
-                    style={{
-                      color: active
-                        ? 'var(--accent-purple, #a855f7)'
-                        : 'var(--text-secondary, #94a3b8)',
-                      backgroundColor: active
-                        ? 'rgba(139, 92, 246, 0.1)'
-                        : undefined,
-                      borderLeft: active
-                        ? '3px solid var(--accent-purple, #a855f7)'
-                        : '3px solid transparent',
-                    }}
-                    role="menuitem"
-                    aria-current={active ? 'page' : undefined}
-                  >
-                    {link.label}
-                  </motion.a>
-                )
-              })}
+          <>
+            <motion.div
+              key="backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reducedMotion ? 0 : 0.18 }}
+              onClick={() => setMobileOpen(false)}
+              className="fixed inset-0 top-16 z-40 bg-black/35 lg:hidden"
+              aria-hidden="true"
+            />
+            <motion.div
+              key="drawer"
+              id="mobile-nav-drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Mobile navigation"
+              initial={reducedMotion ? { opacity: 1 } : { x: '100%' }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={reducedMotion ? { opacity: 0 } : { x: '100%' }}
+              transition={{ duration: reducedMotion ? 0 : 0.2, ease: 'easeOut' }}
+              className="fixed bottom-0 right-0 top-16 z-50 flex w-full max-w-xs flex-col border-l border-[var(--border)] bg-[var(--bg-primary)] p-6 lg:hidden"
+            >
+              <p className="mono-label mb-4 text-[var(--ink-muted)]">Navigation</p>
+              <ul className="flex flex-col divide-y divide-[var(--border)] border-y border-[var(--border)]">
+                {navLinks.map((link, idx) => {
+                  const active = isActive(link.href)
+                  return (
+                    <li key={link.href}>
+                      <a
+                        href={link.href}
+                        onClick={(e) => {
+                          e.preventDefault()
+                          handleNavClick(link.href)
+                        }}
+                        aria-current={active ? 'page' : undefined}
+                        className={`flex items-center justify-between py-3.5 text-sm font-medium transition-colors ${
+                          active
+                            ? 'text-[var(--accent)]'
+                            : 'text-[var(--ink-primary)] hover:text-[var(--accent)]'
+                        }`}
+                      >
+                        <span>{link.label}</span>
+                        <span className="font-mono text-[11px] text-[var(--ink-muted)] tabular-nums">
+                          {String(idx).padStart(2, '0')}
+                        </span>
+                      </a>
+                    </li>
+                  )
+                })}
+              </ul>
 
-              {/* ── Mobile download resume ── */}
-              <motion.a
-                href="/resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                variants={itemVariants}
-                className="mt-4 flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-base font-semibold text-white transition-all duration-200 hover:shadow-lg hover:shadow-purple-500/25"
-                style={{
-                  backgroundImage:
-                    'linear-gradient(135deg, var(--accent-purple, #a855f7), var(--accent-blue, #3b82f6))',
-                }}
-                role="menuitem"
-                aria-label="Download resume PDF"
-              >
-                <Download className="h-5 w-5" />
-                Download Resume
-              </motion.a>
-            </div>
-          </motion.div>
+              <div className="mt-6">
+                <a
+                  href="/resume.pdf"
+                  download="Dhinesh_Swaminathan_M_Resume.pdf"
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-[4px] bg-[var(--ink-primary)] px-4 py-3 text-sm font-medium text-[var(--bg-primary)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+                  aria-label="Download resume PDF"
+                >
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  <span>Download Resume</span>
+                </a>
+              </div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
-    </nav>
+    </header>
   )
 }

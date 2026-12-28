@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dhinesh Swaminathan M | Full Stack Developer &amp; AI Engineer</title>
     <meta name="description" content="Portfolio of Dhinesh Swaminathan M — Full Stack Developer & AI Engineer specializing in React.js, FastAPI, Python, and Computer Vision. MCA graduate building scalable web applications and intelligent AI solutions." />
-    <meta name="theme-color" content="#080B14" />
+    <meta name="theme-color" content="#FAF9F6" id="theme-color-meta" />
     <link rel="canonical" href="https://your-domain.com" />
 
     <!-- Open Graph -->
@@ -16,10 +16,30 @@
     <meta property="og:url" content="https://your-domain.com" />
     <meta property="og:image" content="https://your-domain.com/og-image.png" />
 
-    <!-- Preload fonts -->
+    <!-- Prevent theme flash: default to architectural light mode -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('portfolio-theme');
+          var theme = saved === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+          var meta = document.getElementById('theme-color-meta');
+          if (meta) {
+            meta.setAttribute('content', theme === 'dark' ? '#0E0F12' : '#FAF9F6');
+          }
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
+
+    <!-- Editorial Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <div id="root"></div>

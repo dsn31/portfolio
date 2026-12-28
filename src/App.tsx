@@ -9,15 +9,17 @@ import Certifications from '@/components/Certifications'
 import Contact from '@/components/Contact'
 import Footer from '@/components/Footer'
 import { useScrollSpy } from '@/hooks/useAnimations'
+import { useTheme } from '@/hooks/useTheme'
 
 const sectionIds = ['home', 'about', 'skills', 'projects', 'research', 'education', 'contact']
 
 export default function App() {
   const activeSection = useScrollSpy(sectionIds)
+  const { theme, toggleTheme } = useTheme()
 
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)]">
-      <Navbar activeSection={activeSection} />
+    <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--ink-primary)]">
+      <Navbar activeSection={activeSection} theme={theme} onToggleTheme={toggleTheme} />
       <main>
         <Hero />
         <About />
